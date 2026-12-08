@@ -68,7 +68,13 @@ describe('LoadStepper', () => {
 
     const input = screen.getByLabelText('Carga');
     expect(input.props.value).toBe('');
-    expect(input.props.placeholder).toBe('—');
+    // #378: a Text draws it, on the number's baseline; Android drew the field's own placeholder
+    // without the line height, out of place.
+    expect(input.props.placeholder).toBeUndefined();
+    expect(screen.getByText('—', { includeHiddenElements: true })).toHaveStyle({
+      color: colors.textSecondary,
+      opacity: 1,
+    });
   });
 
   it('#248 M2: after ±, the old value rolls out hidden from the screen reader, and leaves', async () => {

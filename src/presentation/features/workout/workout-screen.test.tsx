@@ -360,7 +360,12 @@ describe('WorkoutScreen (S09)', () => {
     });
 
     await user.press(screen.getByRole('button', { name: text.primaryAction.done }));
-    expect(screen.getByLabelText(text.set.load)).toHaveProp('placeholder', text.set.noLoad);
+    expect(screen.getByLabelText(text.set.load)).toHaveProp('value', '');
+    expect(
+      within(screen.getByTestId('set-sheet')).getByText(text.set.noLoad, {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
     expect(screen.queryByText(text.validation.noLoad)).not.toBeOnTheScreen();
     await user.press(
       within(screen.getByTestId('set-sheet')).getByRole('button', {
