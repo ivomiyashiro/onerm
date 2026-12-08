@@ -73,6 +73,7 @@
     "format:check": "prettier --check .",
     "test": "jest",
     "test:int": "jest -c jest.int.config.json",
+    "demo:history": "bun tools/demo/seed-history.ts",
     "seed:catalog": "bun tools/catalog-seed/cli.ts",
     "seed:catalog:cloud": "bun --env-file=.seed.local tools/catalog-seed/cli.ts --load",
     "test:supabase": "supabase test db && jest -c jest.supabase.config.json",
