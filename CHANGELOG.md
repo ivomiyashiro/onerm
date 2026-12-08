@@ -84,6 +84,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- Template (S14): on Android, confirming «Usar esta rutina» to replace the active routine no longer closes the app; the copy is active and Inicio shows its first day (#380).
 - Set sheet (S10): on Android, the grey «0» of a load still to choose sits under «Carga», in line with «kg», instead of over the label (#378).
 - Training (S09): tapping «Hecho» twice quickly no longer skips the rest it just started; «Saltear descanso», in the same place, waits a moment before it responds (#372).
 - Suggestions: the line that asks for extra reps before a big jump is now plain Spanish. The percents of an increase or a reentry showed a wrong number with many decimals («+0.125 %»): they now show the whole percent («+13 %») (#320).
