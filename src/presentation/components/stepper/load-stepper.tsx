@@ -93,11 +93,7 @@ export function LoadStepper({
               // placeholder without the line height, over the label (#378).
               <>
                 <Text
-                  style={[
-                    typography.numberHero,
-                    styles.sizer,
-                    !value && { color: colors.textSecondary, opacity: 1 },
-                  ]}
+                  style={[typography.numberHero, styles.sizer, !value && styles.placeholder]}
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
                 >
@@ -248,6 +244,7 @@ const styles = StyleSheet.create({
   leaving: { position: 'absolute', top: 0, alignItems: 'center' },
   note: { textAlign: 'center' },
   sizer: { minWidth: 48, opacity: 0 },
+  placeholder: { color: colors.textSecondary, opacity: 1 },
   input: {
     ...StyleSheet.absoluteFill,
     padding: 0,
