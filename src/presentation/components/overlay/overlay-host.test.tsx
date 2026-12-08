@@ -100,7 +100,9 @@ describe('OverlayHost', () => {
 
     // The screen's wrapper and the layer: Fabric creates a view only when it can't flatten it, and
     // these props change whether it can. Moving a screen's views while it leaves crashed Android.
-    expect([...open, ...closing].map((props) => props.collapsable)).toEqual([false, false]);
+    expect(open.length).toBeGreaterThan(0);
+    expect(closing.length).toBeGreaterThan(0);
+    expect([...open, ...closing].every((props) => props.collapsable === false)).toBe(true);
   });
 });
 
