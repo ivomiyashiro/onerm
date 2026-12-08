@@ -57,9 +57,13 @@ export function OverlayHost({ children }: { children: ReactNode }) {
 
   return (
     <HostContext.Provider value={host}>
-      {/* Screen readers stay in the overlay, like they do in a Modal (RNF-18). */}
+      {/* Screen readers stay in the overlay, like they do in a Modal (RNF-18). Never flattened
+        (#380): with these props changing, Fabric would create and remove this view as the overlay
+        opens and closes, moving the screen's views into it and out; Android crashed when that
+        happened while the screen was leaving («Usar esta rutina» in S14). */}
       <View
         style={styles.fill}
+        collapsable={false}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={covered}
       >
@@ -105,6 +109,8 @@ function OverlayLayer({
   return (
     <View
       style={StyleSheet.absoluteFill}
+      // Never flattened, like the host's view (#380): closing changes its accessibility props.
+      collapsable={false}
       // Closing, it no longer takes touches: the screen behind answers at once (#193).
       pointerEvents={closing ? 'none' : 'box-none'}
       importantForAccessibility={closing ? 'no-hide-descendants' : 'auto'}
