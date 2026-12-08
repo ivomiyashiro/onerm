@@ -89,9 +89,11 @@ export function LoadStepper({
             {onChangeText ? (
               // iOS sizes a TextInput by its previous value: right after «5», «10» showed «1» (#220).
               // A hidden Text with the same value gives the width in the same render.
+              // Without a value it shows the placeholder itself: Android drew the field's own
+              // placeholder without the line height, over the label (#378).
               <>
                 <Text
-                  style={[typography.numberHero, styles.sizer]}
+                  style={[typography.numberHero, styles.sizer, !value && styles.placeholder]}
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
                 >
@@ -100,8 +102,6 @@ export function LoadStepper({
                 <TextInput
                   accessibilityLabel={label}
                   value={value}
-                  placeholder={placeholder}
-                  placeholderTextColor={colors.textSecondary}
                   onChangeText={typed}
                   keyboardType="decimal-pad"
                   style={[typography.numberHero, styles.input]}
@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
   leaving: { position: 'absolute', top: 0, alignItems: 'center' },
   note: { textAlign: 'center' },
   sizer: { minWidth: 48, opacity: 0 },
+  placeholder: { color: colors.textSecondary, opacity: 1 },
   input: {
     ...StyleSheet.absoluteFill,
     padding: 0,
