@@ -14,7 +14,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -45,9 +45,15 @@ function main(): void {
   const weeks = Number(option(args, '--weeks') ?? 8);
   const metro = option(args, '--metro') ?? '8081';
   const force = args.includes('--force');
+  if (!Number.isInteger(weeks) || weeks < 1)
+    fail('--weeks takes a whole number of weeks, 1 or more.');
+  // It goes into a command run by the device's shell.
+  if (!/^\d{1,5}$/.test(metro)) fail('--metro takes the port of Metro, like 8081.');
 
   adb(['shell', 'am', 'force-stop', PACKAGE]);
+  // A copy of the person's data: removed whatever happens.
   const dir = mkdtempSync(join(tmpdir(), 'onerm-demo-'));
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
   const db = join(dir, 'onerm.db');
   for (const file of DB_FILES) {
     // The -wal holds most of the data while the app runs, often over spawnSync's 1 MB default.
@@ -57,7 +63,9 @@ function main(): void {
     if (out.status === 0 && out.stdout.length > 0) writeFileSync(join(dir, file), out.stdout);
   }
   if (!existsSync(db))
-    fail('No se pudo leer la base de la app: ¿está instalada y el emulador abierto?');
+    fail(
+      "Couldn't read the app's database: is the development build installed and the emulator on?",
+    );
 
   const profile = query<{
     userId: string | null;
@@ -72,17 +80,17 @@ function main(): void {
      from profiles where deleted_at is null`,
   )[0];
   if (!profile?.done || profile.routineId === null) {
-    fail('Terminá el onboarding (con una rutina activa) antes de cargar el historial.');
+    fail('Finish the onboarding, with an active routine, before loading the history.');
   }
   const [{ finished, inProgress }] = query<{ finished: number; inProgress: number }>(
     db,
     `select sum(status = 'finished') as finished, sum(status = 'in_progress') as inProgress
      from workouts where deleted_at is null`,
   );
-  if (inProgress > 0) fail('Hay un entrenamiento en curso: terminalo o descartalo primero.');
+  if (inProgress > 0) fail('A workout is in progress: finish or discard it first.');
   if (finished > 0 && !force) {
     fail(
-      `Ya hay ${finished} entrenamientos terminados. Usá --force para sumar el historial igual.`,
+      `There are already ${finished} finished workouts. Use --force to add the history anyway (it doesn't check for days that repeat).`,
     );
   }
 
@@ -106,6 +114,8 @@ function main(): void {
   ].join('\n');
   sqlite(db, sql);
 
+  // The app's -wal belongs to the old file: removed first, so it is never replayed over the new one.
+  adb(['shell', 'run-as', PACKAGE, 'rm', '-f', `${DB_DIR}/onerm.db-wal`, `${DB_DIR}/onerm.db-shm`]);
   const back = spawnSync(
     ADB,
     ['exec-in', 'run-as', PACKAGE, 'sh', '-c', `cat > ${DB_DIR}/onerm.db`],
@@ -113,8 +123,7 @@ function main(): void {
       input: readFileSync(db),
     },
   );
-  if (back.status !== 0) fail(`No se pudo copiar la base al emulador: ${back.stderr}`);
-  adb(['shell', 'run-as', PACKAGE, 'rm', '-f', `${DB_DIR}/onerm.db-wal`, `${DB_DIR}/onerm.db-shm`]);
+  if (back.status !== 0) fail(`Couldn't copy the database back to the emulator: ${back.stderr}`);
   adb([
     'shell',
     'am',
@@ -128,7 +137,7 @@ function main(): void {
 
   const sets = workouts.reduce((n, w) => n + w.exercises.reduce((m, e) => m + e.sets.length, 0), 0);
   console.log(
-    `Listo: ${workouts.length} entrenamientos (${sets} series) de «${routine.name}» en ${weeks} semanas.`,
+    `Done: ${workouts.length} workouts (${sets} sets) of «${routine.name}» over ${weeks} weeks.`,
   );
 }
 
@@ -183,7 +192,7 @@ function readDays(db: string, routineId: string, increments: Record<string, numb
     };
     day.exercises.push(exercise);
   }
-  if (days.size === 0) fail('La rutina activa no tiene ejercicios.');
+  if (days.size === 0) fail('The active routine has no exercises.');
   return [...days.values()];
 }
 
