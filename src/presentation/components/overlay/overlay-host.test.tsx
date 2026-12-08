@@ -89,7 +89,37 @@ describe('OverlayHost', () => {
 
     expect(screen.queryByRole('button', { name: 'Cerrar' })).toBeNull();
   });
+
+  it('#380: opening or closing never moves the screen or the overlay between native views', async () => {
+    const user = userEvent.setup();
+    await renderInHost();
+    await user.press(screen.getByRole('button', { name: 'Abrir' }));
+    const open = viewsHidingFromScreenReaders();
+    await user.press(screen.getByRole('button', { name: 'Cerrar' }));
+    const closing = viewsHidingFromScreenReaders();
+
+    // The screen's wrapper and the layer: Fabric creates a view only when it can't flatten it, and
+    // these props change whether it can. Moving a screen's views while it leaves crashed Android.
+    expect(open.length).toBeGreaterThan(0);
+    expect(closing.length).toBeGreaterThan(0);
+    expect([...open, ...closing].every((props) => props.collapsable === false)).toBe(true);
+  });
 });
+
+/** The host's views that hide their content from screen readers at that moment. */
+function viewsHidingFromScreenReaders(): { collapsable?: boolean }[] {
+  type Node = { props: { importantForAccessibility?: string; collapsable?: boolean } };
+  const found: { collapsable?: boolean }[] = [];
+  const visit = (node: unknown) => {
+    if (node === null || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(visit);
+    const { props, children } = node as Node & { children?: unknown[] | null };
+    if (props.importantForAccessibility === 'no-hide-descendants') found.push(props);
+    children?.forEach(visit);
+  };
+  visit(screen.toJSON());
+  return found;
+}
 
 describe('Overlay without a host', () => {
   it('is drawn in place, so a component renders alone in its tests', async () => {
