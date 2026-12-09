@@ -73,7 +73,16 @@ describe('LoadStepper', () => {
     expect(input.props.placeholder).toBeUndefined();
     expect(screen.getByText('—', { includeHiddenElements: true })).toHaveStyle({
       color: colors.textSecondary,
-      opacity: 1,
+    });
+  });
+
+  it('#384: a Text draws the typed value and the field only takes the keyboard', async () => {
+    await render(<LoadStepper {...baseProps} onChangeText={jest.fn()} />);
+
+    // Android drew a field's first value, after starting empty, without the line height or the colour.
+    expect(screen.getByLabelText('Carga')).toHaveStyle({ opacity: 0 });
+    expect(screen.getByText('62,5', { includeHiddenElements: true })).toHaveStyle({
+      color: colors.textPrimary,
     });
   });
 

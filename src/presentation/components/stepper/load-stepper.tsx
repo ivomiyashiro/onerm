@@ -88,12 +88,12 @@ export function LoadStepper({
           >
             {onChangeText ? (
               // iOS sizes a TextInput by its previous value: right after «5», «10» showed «1» (#220).
-              // A hidden Text with the same value gives the width in the same render.
-              // Without a value it shows the placeholder itself: Android drew the field's own
-              // placeholder without the line height, over the label (#378).
+              // A Text with the same value gives the width in the same render, and draws it: Android
+              // drew the field's placeholder (#378) and its first value after starting empty (#384)
+              // without the line height, over the label. The field on top only takes the keyboard.
               <>
                 <Text
-                  style={[typography.numberHero, styles.sizer, !value && styles.placeholder]}
+                  style={[typography.numberHero, styles.shown, !value && styles.placeholder]}
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
                 >
@@ -243,13 +243,14 @@ const styles = StyleSheet.create({
   // Centred over the coming value, whatever their widths.
   leaving: { position: 'absolute', top: 0, alignItems: 'center' },
   note: { textAlign: 'center' },
-  sizer: { minWidth: 48, opacity: 0 },
-  placeholder: { color: colors.textSecondary, opacity: 1 },
+  shown: { minWidth: 48, textAlign: 'center', color: colors.textPrimary },
+  placeholder: { color: colors.textSecondary },
   input: {
     ...StyleSheet.absoluteFill,
     padding: 0,
     textAlign: 'center',
-    color: colors.textPrimary,
+    // Not its colour: Android drew that first value without it too, black over the number.
+    opacity: 0,
   },
   // At the bottom: side by side, load and reps keep their ± level whatever their notes (#195).
   plates: { flexDirection: 'row', gap: 10, marginTop: 'auto' },
