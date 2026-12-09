@@ -84,6 +84,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- The first load of a set, after the app opens, no longer shows up out of place or black on Android (#384).
 - Template (S14): on Android, confirming «Usar esta rutina» to replace the active routine no longer closes the app; the copy is active and Inicio shows its first day (#380).
 - Set sheet (S10): on Android, the grey «0» of a load still to choose sits under «Carga», in line with «kg», instead of over the label (#378).
 - Training (S09): tapping «Hecho» twice quickly no longer skips the rest it just started; «Saltear descanso», in the same place, waits a moment before it responds (#372).
