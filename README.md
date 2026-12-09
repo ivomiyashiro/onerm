@@ -76,7 +76,7 @@ SQLite is the source of truth for the UI; the UI never waits for the network. Th
 | Local database | `expo-sqlite` + Drizzle ORM | Structured local storage with types, migrations and observable queries; the role of Room ([ADR-0010](docs/especificacion/adr/0010-base-local-sqlite-drizzle.md)) |
 | Global state | Zustand | Minimal: the data owner and the sync status ([ADR-0011](docs/especificacion/adr/0011-mvvm-clean-en-react-native.md)) |
 | Backend | Supabase (Auth, Postgres with RLS, REST through `supabase-js`) | Backup and auth with row-level security, without running a backend; `supabase-js` is the HTTP client (the role of Retrofit) |
-| Device | `expo-notifications`, `expo-keep-awake`, `expo-secure-store` + `expo-crypto`, NetInfo, React Native's `Vibration` | The rest notice with the screen locked, the screen on during the workout, the encrypted session, the connectivity triggers, the confirmation vibration |
+| Device | `expo-notifications`, `expo-keep-awake`, `expo-secure-store` + `expo-crypto`, NetInfo, React Native's `Vibration`, `expo-haptics`, `expo-widgets` | The rest notice and the countdown on the lock screen (an ongoing notification on Android, a Live Activity on iOS), the screen on during the workout, the encrypted session, the connectivity triggers, the confirmation vibration of a set and the success haptic of the summary |
 | Google sign-in | `@react-native-google-signin/google-signin` | Native picker, ID token accepted by Supabase ([spike #16](docs/spikes/16-google-sign-in.md)) |
 | Charts | `react-native-svg` | The 1RM chart, drawn without a chart library |
 | Tests | Jest (`jest-expo`) + Testing Library; `better-sqlite3` for the repositories; pgTAP + supabase-js for the server rules | RNF-12, RNF-15 |
@@ -180,7 +180,8 @@ The pre-delivery (2026-10-02) committed RF01–RF04 and nine non-functional requ
 |---|---|
 | The rest notice with the screen locked needs the **exact alarms** permission on Android 12+, asked after the notification permission (D17) | Spike #14: without exact alarms, Android delays the notice by minutes; a late notice is worse than none, so without the permission it isn't scheduled and the on-screen notice stays exact |
 | **Google sign-in and receiving other devices' changes were kept**, although the pre-delivery named them as the first cuts | They fit in the plan; Google works on Android, and on iOS it needs a Google client of its own (a known limitation) |
-| **Vibration with React Native's `Vibration`** instead of `expo-haptics` | One fixed confirmation pattern is all the workout needs, without another dependency (F5 review) |
+| **A set is confirmed with React Native's `Vibration`**; `expo-haptics` came back only for the summary's success haptic | One fixed confirmation pattern is all the workout needs (F5 review); the summary wanted the system's success feedback, which `Vibration` can't play |
+| **The rest counts down on the lock screen**: an ongoing notification on Android and a Live Activity on iOS (`expo-widgets`) | Between sets the phone is locked on a bench; the countdown is visible without unlocking it (#305) |
 | **Charts drawn with `react-native-svg`**, without a chart library | The 1RM chart is one line with points and a legend; a library would add weight for no gain |
 | **«Empezar» moved to a central button of the tab bar**, reachable from every tab | The main action of the app in the thumb zone (design decision of 2026-10-06) |
 | The non-functional requirements follow the specification's numbering (RNF-01 to RNF-23), which details the pre-delivery's RNF01–RNF09: for example, accessibility with TalkBack and the 150 % font, the history with 1,000 workouts and iOS | Each one is verifiable on its own; none of the nine was dropped |
@@ -193,7 +194,7 @@ The pre-delivery (2026-10-02) committed RF01–RF04 and nine non-functional requ
 - **No sync with the app closed** (on purpose: RNF-22). Changes go up the next time the app is open.
 - **Out of scope** ([00 §6](docs/especificacion/00-vision-y-alcance.md)): weighted, assisted or timed exercises (plank); nutrition and body measurements; social features; AI chat or recommendations; wearables, sensors, GPS and camera; technique videos; advanced periodization; coach mode; cardio and supersets; light mode.
 - **Measured on emulators and the iOS simulator, not on a physical phone:** RNF-03 (< 100 ms to confirm a set on a mid-range phone) and the rest notice with battery saver on.
-- **iOS:** the app closes at launch on iOS 27, which requires the scene life cycle ([#181](https://github.com/ivomiyashiro/onerm/issues/181)); it was checked on the iOS 26.5 simulator. «Continuar con Google» needs an iOS OAuth client; VoiceOver doesn't announce the effort options as radio buttons ([49](docs/pruebas/49-ios.md)).
+- **iOS:** «Continuar con Google» needs an iOS OAuth client; VoiceOver doesn't announce the effort options as radio buttons ([49](docs/pruebas/49-ios.md)).
 - For the first minutes in the background, a frame loop of `react-native-worklets` (Reanimated, pulled in by the navigation and gesture libraries) still uses some CPU until Android freezes the app ([#182](https://github.com/ivomiyashiro/onerm/issues/182)).
 - The Supabase free tier pauses a project after a week without activity: it has to be woken up before using accounts.
 
