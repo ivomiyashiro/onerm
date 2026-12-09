@@ -155,6 +155,16 @@ These are read when the app is built. A build installed on a phone needs the clo
 
 For a local backend: `bunx supabase start` (Docker; project `onerm-mvp`, ports 553xx) applies the migrations of `supabase/migrations`, and `bunx supabase status` prints the local URL and publishable key.
 
+### Demo account
+
+A test account with 8 weeks of workouts already logged, to try the history, the suggestions, the progress charts and the backup without training first:
+
+| Email | Password |
+|---|---|
+| `demo@onerm.test` | `DemoOneRM2026!` |
+
+It lives in the project's cloud Supabase, so it only signs in on a build made with that project's URL and publishable key in `.env.local`; against a local stack, create an account from the app instead. Sign in from the welcome screen («Iniciar sesión») or from Perfil, and the data is restored on the phone. It is shared: please don't change its password.
+
 ### Tests and quality
 
 ```bash
